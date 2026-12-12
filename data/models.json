@@ -2,9 +2,9 @@
  "meta": {
   "source": "https://artificialanalysis.ai/trends",
   "metric": "Artificial Analysis Progress Index v1",
-  "updated": "2026-12-11",
-  "total": 260,
-  "priced": 177
+  "updated": "2026-12-12",
+  "total": 263,
+  "priced": 178
  },
  "models": [
   {
@@ -3906,6 +3906,51 @@
    "open_weights": null,
    "url": "https://artificialanalysis.ai/models/mai-code-2-1",
    "fetched_at": "2026-12-11T14:17:32Z"
+  },
+  {
+   "slug": "gpt-6-3-astra",
+   "name": "GPT-6.3 Astra",
+   "creator": "OpenAI",
+   "released": "2026-12-11",
+   "score": 366.5,
+   "input_price": 8.0,
+   "output_price": 40.0,
+   "blended_price": 5.88,
+   "effort": "max",
+   "context_window": 1000000,
+   "open_weights": false,
+   "url": "https://artificialanalysis.ai/models/gpt-6-3-astra",
+   "fetched_at": "2026-12-12T16:50:37Z"
+  },
+  {
+   "slug": "nex-n3-flash-preview",
+   "name": "Nex N3-Flash-Preview",
+   "creator": "MOSS AI",
+   "released": "2026-12-11",
+   "score": null,
+   "input_price": null,
+   "output_price": null,
+   "blended_price": null,
+   "effort": null,
+   "context_window": null,
+   "open_weights": null,
+   "url": "https://artificialanalysis.ai/models/nex-n3-flash-preview",
+   "fetched_at": "2026-12-12T16:50:40Z"
+  },
+  {
+   "slug": "reflection-beam-2-0-pre-rl-checkpoint",
+   "name": "Beam 2.0",
+   "creator": "Reflection",
+   "released": "2026-12-11",
+   "score": null,
+   "input_price": null,
+   "output_price": null,
+   "blended_price": null,
+   "effort": null,
+   "context_window": null,
+   "open_weights": null,
+   "url": "https://artificialanalysis.ai/models/reflection-beam-2-0-pre-rl-checkpoint",
+   "fetched_at": "2026-12-12T16:50:39Z"
   }
  ]
 }

@@ -1,5 +1,7 @@
 # AI Model Atlas（大模型性能图谱）
 
+[在线演示](https://jingqiu2025.github.io/AI-Model-Atlas/)
+
 把 Artificial Analysis 上的模型跑分（Progress Index v1）和公开 API 定价整理成了三张本地交互散点图：四年演进（2022.11 至今）、2026 性能坐标，以及按对数轴展示的价格演进（可切换输出价 / 输入价）。右侧附带实时 Top 10 榜单，右上角可切到表格视图按列排序（每页 50 条）或导出 CSV（带 UTF-8 BOM，Excel 直接打开不乱码）。
 
 整个前端就是一个独立的 `index.html`，不连后端、不引外部 CDN，走 `file://` 协议就能离线跑。下载后直接双击 `index.html`（Windows 下也可以双击 `打开模型图谱.cmd`）就能看。
@@ -53,7 +55,11 @@ python scripts/seed_from_registry.py
 
 ## 自动更新
 
-`.github/workflows/atlas-update.yml` 配好了每日定时同步：每天 UTC 02:15（北京时间 10:15）跑一次，也支持在 GitHub Actions 页面手动触发（`workflow_dispatch`）。单次最多抓 60 个详情页，20 分钟超时，并用 `concurrency` 锁防止任务重叠。工作流使用 `contents: write` 权限，只有在 `data/models.json` 或 `data.js` 确实有改动时，才会用 `github-actions[bot]` 账号提交并推送。
+`.github/workflows/atlas-update.yml` 配好了每日定时同步：每天 UTC 02:15（北京时间 10:15）跑一次，也支持在 GitHub Actions 页面手动触发（`workflow_dispatch`）。单次最多抓 60 个详情页，20 分钟超时，并用 `concurrency` 锁防止任务重叠。只有数据更新任务使用 `contents: write` 权限，只有在 `data/models.json` 或 `data.js` 确实有改动时，才会用 `github-actions[bot]` 账号提交并推送。
+
+### 在线演示的发布方式
+
+仓库使用 GitHub Pages 的 **GitHub Actions** 发布源。向 `main` 推送时只部署，不重复采集；定时或手动更新成功后，在同一次工作流中重新检出 `main` 并部署。这样即使机器人推送不触发新的工作流，站点也能发布更新后的数据。只有 `index.html` 和 `data.js` 进入站点，不发布本地日志、脚本或状态文件。
 
 ### 本地与云端相互独立
 

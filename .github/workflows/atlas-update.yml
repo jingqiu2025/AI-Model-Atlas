@@ -1,13 +1,15 @@
 name: Atlas daily update
 
 on:
+  push:
+    branches: [main]
   schedule:
     # UTC 02:15 = 北京时间 10:15
     - cron: "15 2 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: atlas-update
@@ -15,6 +17,9 @@ concurrency:
 
 jobs:
   update:
+    if: github.event_name != 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -40,3 +45,33 @@ jobs:
           git add data/models.json data.js
           git commit -m "chore(atlas): daily model & price update [skip ci]"
           git push
+
+  deploy:
+    needs: update
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || needs.update.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # The updater may have pushed a new commit after this run started.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Prepare public site
+        run: |
+          mkdir _site
+          cp index.html data.js _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

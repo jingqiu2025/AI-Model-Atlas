@@ -8,7 +8,7 @@ r"""Atlas 的独立数据更新器：抓 Artificial Analysis，维护本地模�
     data.js            window.__MODEL_ATLAS__ = {...}; 供 index.html 直接 <script> 加载
   data.js 永远由 models.json 生成，不手改。
 - 抓取来源（AA 页面把服务端 JSON 转义后内嵌在 HTML 里）：
-    /trends 与 /models      发现模型（发布日、厂商、已废弃标记）
+    /trends 与 /models      发现模型；首屏截断时以详情页发布目录和历史对比页补充
     /models/<slug>         取该模型全部 effort 变体的分数与价格
   解析用「花括号平衡扫描 + json.JSONDecoder().raw_decode」，不依赖脆弱的正则。
 - 同一 slug 取 progressIndex 最高的变体及其价格；页面没有的价格记 null，不编造。
@@ -40,6 +40,8 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
@@ -513,7 +515,7 @@ def write_if_changed(path: Path, text: str) -> bool:
     return True
 
 
-def serialize_store(models: dict[str, dict], updated: str) -> str:
+def serialize_store(models: dict[str, dict], updated: str, pending=None) -> str:
     records = sorted_records(models)
     payload = {
         "meta": {
@@ -525,6 +527,8 @@ def serialize_store(models: dict[str, dict], updated: str) -> str:
         },
         "models": records,
     }
+    if pending:
+        payload["meta"]["pending"] = pending
     return json.dumps(payload, ensure_ascii=False, indent=1) + "\n"
 
 
@@ -544,7 +548,7 @@ def serialize_js(meta: dict, records: list[dict]) -> str:
     return JS_HEADER + JS_MARKER + " = " + body + ";\n"
 
 
-def save_store(models: dict[str, dict], updated: str) -> dict:
+def save_store(models: dict[str, dict], updated: str, pending=None) -> dict:
     records = sorted_records(models)
     meta = {
         "source": SOURCE_URL,
@@ -553,7 +557,9 @@ def save_store(models: dict[str, dict], updated: str) -> dict:
         "total": len(records),
         "priced": priced_count(records),
     }
-    wrote_json = write_if_changed(DATA_FILE, serialize_store(models, updated))
+    if pending:
+        meta["pending"] = pending
+    wrote_json = write_if_changed(DATA_FILE, serialize_store(models, updated, pending))
     wrote_js = write_if_changed(DATA_JS, serialize_js(meta, records))
     return {"total": len(records), "priced": meta["priced"], "changed": wrote_json or wrote_js}
 
@@ -614,7 +620,7 @@ def _parse_time(value: str | None) -> datetime | None:
 
 
 def fetch_reason(model: dict, now: datetime) -> str | None:
-    """判断一个模型为什么需要抓详情页；不需要返回 None。
+    """判断是否抓详情页：近 14 天发布的按 UTC 日刷新，历史型号按 7 天轮换。
 
     「缺价格」只针对还没成功抓过的模型：AA 不少老模型页面上本来就没有价格，
     如果永远按缺价重抓，每天的名额会被同一批模型占满。抓过一次后（fetched_at 有值）
@@ -625,7 +631,9 @@ def fetch_reason(model: dict, now: datetime) -> str | None:
         if model.get("input_price") is None or model.get("output_price") is None:
             return "missing_price"
         return "stale"
-    if now - fetched > timedelta(days=STALE_DAYS):
+    released = _date_or_empty(model.get("released"))
+    recent = released and 0 <= (now.date() - date.fromisoformat(released)).days <= 14
+    if (recent and now.date() > fetched.date()) or now - fetched >= timedelta(days=STALE_DAYS):
         return "stale"
     return None
 
@@ -686,12 +694,14 @@ def fetch_details(models: dict[str, dict], plan: list[tuple[str, str]], max_fetc
             _catalog, variants = parse_page(html)
             own = [item for item in variants if item["slug"] == slug]
             best = pick_best_variant(own)
+            if best is None and slug not in _catalog:
+                raise ValueError("详情页未找到对应发布记录")
             if best is None:
                 # 页面能打开、只是没有该模型的分数/价格：记下抓取时间，
-                # 7 天后再试；不要每天占用名额，也不要伪装成网络失败。
+                # 按新旧模型的刷新周期再试，不伪装成网络失败。
                 models[slug]["fetched_at"] = _now_iso()
                 empty += 1
-                print(f"[{index}/{len(todo)}] {slug} 页面无分数数据（{reason}，7 天后重试）")
+                print(f"[{index}/{len(todo)}] {slug} 页面无分数数据（{reason}，按周期重试）")
             else:
                 apply_variant(models[slug], best, _now_iso())
                 fetched += 1
@@ -742,6 +752,38 @@ def _fetch_landing() -> list[str]:
     return pages
 
 
+def discover_catalog(pages: list[str], previous_total: int) -> dict:
+    """首屏有时仅展示精选模型；从详情页发布选择器及对比页补齐，仍按线上记录验收。"""
+    catalog = _catalog_from_pages(pages)
+    try:
+        check_catalog_health(catalog, previous_total)
+        return catalog
+    except CatalogError as exc:
+        print(f"[目录] 首屏不完整：{exc}；尝试补充发布目录")
+
+    candidates = sorted(catalog.values(), key=lambda row: row["released"], reverse=True)
+    for row in [r for r in candidates if not r["deprecated"] and re.fullmatch(r"[A-Za-z0-9._-]+", r["slug"])][:2]:
+        try:
+            page = fetch_page(DETAIL_URL + row["slug"])
+            releases, _ = parse_page(page)
+            if row["slug"] in releases and len(releases) >= MIN_CATALOG_TOTAL:
+                pages = [*pages, page]
+                print(f"[目录] 详情页 {row['slug']}：{len(releases)} 个发布")
+                break
+        except (OSError, ValueError) as exc:
+            print(f"[目录] 详情索引不可用：{exc}", file=sys.stderr)
+    else:
+        raise CatalogError("无法验证 AA 发布目录，保留原数据")
+    # 独立的历史对比页含旧款发布。不要用本地库或无日期的站点地图凑足数量。
+    try:
+        pages.append(fetch_page(BASE_URL + "/models/open-source"))
+    except (OSError, ValueError) as exc:
+        print(f"[目录] 历史对比页不可用：{exc}", file=sys.stderr)
+    catalog = _catalog_from_pages(pages)
+    check_catalog_health(catalog, previous_total)
+    return catalog
+
+
 def _changed_reason(previous: dict[str, dict], current: dict[str, dict]) -> bool:
     return json.dumps(sorted_records(previous), ensure_ascii=False, sort_keys=True) != json.dumps(
         sorted_records(current), ensure_ascii=False, sort_keys=True
@@ -763,7 +805,7 @@ def run_offline(check: bool) -> int:
     dropped = apply_outlier_filter(models)
     changed = _changed_reason(before, models)
     updated = _today() if changed else (meta.get("updated") or _today())
-    result = save_store(models, updated)
+    result = save_store(models, updated, meta.get("pending"))
     print(
         f"[离线] {'已重建' if result['changed'] else '无变化'} · {result['total']} 个模型 · "
         f"有价格 {result['priced']} 个 · {updated}"
@@ -773,7 +815,73 @@ def run_offline(check: bool) -> int:
     return 0
 
 
-def run_online(max_fetches: int, check: bool) -> int:
+DEEPSEEK_NEWS = "https://api-docs.deepseek.com/updates/"
+OPENAI_NEWS = "https://openai.com/news/rss.xml"
+
+
+def announcement(name: str, creator: str, day: str, link: str) -> dict:
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    return {"slug": slug, "name": name, "creator": creator, "released": day, "source": link}
+
+
+def deepseek_releases(html: str) -> list[dict]:
+    # 只读日期下的发布标题，避免把正文的对照组或导航栏也识别为新模型。
+    result = []
+    day = ""
+    for level, body in re.findall(r"<h([23])\b[^>]*>(.*?)</h\1>", html, re.S | re.I):
+        title = re.sub(r"<[^>]+>", "", body).replace("\u200b", "").strip()
+        if level == "2":
+            day = _date_or_empty(title.removeprefix("Date:").strip())
+            continue
+        match = re.fullmatch(r"(DeepSeek[- ]V\d+(?:\.\d+)*(?:[- ](?:Flash|Pro|Lite|Max|\d{4}))*)(?: Update| Release)?", title, re.I)
+        if day and match:
+            result.append(announcement(match[1].replace("-", " "), "DeepSeek", day, DEEPSEEK_NEWS + "#date-" + day))
+    return result
+
+
+def openai_releases(xml: str) -> list[dict]:
+    result = []
+    for item in ET.fromstring(xml).findall("./channel/item"):
+        title = re.sub("[‑–‐]", "-", item.findtext("title", ""))
+        model = re.fullmatch(r"Introducing (GPT-\d+(?:\.\d+)?)(?: ([A-Za-z]+)(?: and ([A-Za-z]+))?)?", title)
+        link = item.findtext("link", "")
+        if not model or not link.startswith("https://openai.com/index/"):
+            continue
+        try:
+            day = parsedate_to_datetime(item.findtext("pubDate", "")).date().isoformat()
+        except (TypeError, ValueError, OverflowError):
+            continue
+        for suffix in [model[2] or "", model[3]]:
+            if suffix is not None:
+                result.append(announcement((model[1] + " " + suffix).strip(), "OpenAI", day, link))
+    return result
+
+
+def release_watch(previous: list[dict]) -> tuple[dict, list[str]]:
+    # 仅首次发现时限制公告年龄；暂时断网或公告滚出列表不会删除旧的待测项。
+    watch = {r["slug"]: r for r in previous}
+    warnings = []
+    today = date.fromisoformat(_today())
+    for url, parse in [(DEEPSEEK_NEWS, deepseek_releases), (OPENAI_NEWS, openai_releases)]:
+        try:
+            rows = parse(fetch_text(url))
+            if not rows:
+                raise ValueError("未识别到发布标题")
+            for row in rows:
+                if 0 <= (today - date.fromisoformat(row["released"])).days <= 14:
+                    watch[row["slug"]] = row
+        except (OSError, ValueError, ET.ParseError) as exc:
+            warnings.append(url)
+            print(f"[公告] {url} 暂不可用：{exc}，沿用缓存", file=sys.stderr)
+    return watch, warnings
+
+
+def unscored(watch: dict, models: dict) -> list[dict]:
+    return sorted((row for slug, row in watch.items() if models.get(slug, {}).get("score") is None),
+                  key=lambda row: (row["released"], row["slug"]), reverse=True)
+
+
+def run_online(max_fetches: int, check: bool, report: dict | None = None) -> int:
     models, meta = load_store()
     if not models:
         print("[更新] data/models.json 不存在，先运行 seed_from_registry.py", file=sys.stderr)
@@ -787,15 +895,21 @@ def run_online(max_fetches: int, check: bool) -> int:
         print(f"[更新] 目录读取失败：{exc}", file=sys.stderr)
         return 1
 
-    catalog = _catalog_from_pages(pages)
     try:
-        check_catalog_health(catalog, previous_total)
+        catalog = discover_catalog(pages, previous_total)
     except CatalogError as exc:
         print(f"[更新] {exc}", file=sys.stderr)
         return 1
 
     since = max((item.get("released") or "" for item in models.values()), default="")
+    # 留出补录窗口：AA 可能在更新款发布后才收录上一款。
+    if since:
+        since = (date.fromisoformat(since) - timedelta(days=7)).isoformat()
+    watch, warnings = release_watch(meta.get("pending", []))
     added = merge_catalog(models, catalog, since=since)
+    # 即使测评晚到数周，也要补录已在官方公告中跟踪的型号。
+    added += merge_catalog(models, {k: catalog[k] for k in watch if k in catalog and k not in models})
+    print("[公告] 待测评：" + ("、".join(r["name"] for r in unscored(watch, models)) or "无"))
     plan = build_fetch_plan(models, added, datetime.now(timezone.utc))
     missing_price = sum(1 for _slug, reason in plan if reason == "missing_price")
     stale = sum(1 for _slug, reason in plan if reason == "stale")
@@ -816,9 +930,12 @@ def run_online(max_fetches: int, check: bool) -> int:
         return 1
 
     dropped = apply_outlier_filter(models)
-    changed = _changed_reason(previous, models)
+    pending = unscored(watch, models)
+    changed = _changed_reason(previous, models) or pending != meta.get("pending", [])
     updated = _today() if changed else (meta.get("updated") or _today())
-    result = save_store(models, updated)
+    result = save_store(models, updated, pending)
+    if report is not None:
+        report.update(failures=len(failures), news_errors=len(warnings), total=len(models), updated=updated)
     print(
         f"[更新] {'已写入' if result['changed'] else '无变化'} · {result['total']} 个模型 · "
         f"有价格 {result['priced']} 个 · 抓取成功 {fetched} 个 · 无数据 {empty} 个 · 失败 {len(failures)} 个 · {updated}"

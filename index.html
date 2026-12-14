@@ -1013,6 +1013,31 @@
     stroke-linejoin: round;
     pointer-events: none;
   }
+  .watch { margin: 12px 0 16px; padding: 10px 14px; border: 1px solid #eadfcc; border-radius: 10px; background: #fdfbf7; font-size: 12px; color: #71583b; }
+  .watch summary { cursor: pointer; line-height: 1.75; }
+  .watch summary strong { margin-right: 14px; }
+  .watch summary span { color: #473826; font-weight: 600; }
+  .watch ul { padding: 0; list-style: none; margin: 7px 0 0; }
+  .watch li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding: 7px 0; border-top: 1px solid #eee5d7; }
+  .watch a { color: #246b5b; text-underline-offset: 3px; }
+  .watch li span { margin-left: auto; }
+  .watch p { margin: 3px 0 0; line-height: 1.6; }
+  .badge[data-status="ok"] { color: #226748; background: #edf7ef; }
+  .badge[data-status="failed"], .badge[data-status="partial"] { color: #93441d; background: #fff0e4; }
+  .top { flex-wrap: wrap; row-gap: 4px; }
+  .badge { max-width: 100%; white-space: normal; }
+  @media (max-width: 820px) {
+    .page { padding: 16px 12px 24px; }
+    .tabs, .chart-foot, .chart-foot .foot-right, .toolbar-right, .table-foot { flex-wrap: wrap; gap: 6px; }
+    .tab { padding: 8px 6px; font-size: 12px; }
+    .tab-meta { flex-basis: 100%; white-space: normal; }
+    .side { flex-direction: column; }
+    .legend-panel, .top-panel, .table-foot { flex: 0 0 auto; }
+    .table-foot { padding: 9px; white-space: normal; }
+    .watch li span { margin-left: 0; }
+    .search-wrap { width: 100%; }
+    .chart-foot .foot-right { white-space: normal; }
+  }
 </style>
 </head>
 <body>
@@ -1022,10 +1047,16 @@
       <h1>大模型性能图谱</h1>
       <p class="sub" id="subtitle">Artificial Analysis Progress Index v1 · 正在读取本地模型数据…</p>
     </div>
-    <div class="badge" id="badge">本地交互 · 自动同步</div>
+    <div class="badge" id="badge" role="status">正在读取数据</div>
   </header>
 
   <div class="notice" id="notice" hidden></div>
+
+  <details class="watch" id="watch" hidden>
+    <summary><strong id="watchCount"></strong><span id="watchLead"></span></summary>
+    <ul id="watchRows"></ul>
+    <p>待测评表示本地尚无 AA Progress Index，不计入跑分排名。取得对应版本的有效分数后自动移入跑分图。</p>
+  </details>
 
   <nav class="tabs" aria-label="图谱视图">
     <button type="button" class="tab active" id="tabHistory" data-tab="history" aria-selected="true">四年演进 · 跑分</button>
@@ -1156,7 +1187,7 @@
     </aside>
   </div>
 
-  <footer class="page-foot" id="pageFoot">数据来源 Artificial Analysis（Progress Index v1 与公开 API 定价，USD / 1M tokens，不含缓存/批量折扣） · 每日由 GitHub Actions 自动更新 · 更新 <span id="footUpdated">—</span></footer>
+  <footer class="page-foot" id="pageFoot">数据来源 Artificial Analysis（Progress Index v1 与公开 API 定价，USD / 1M tokens，不含缓存/批量折扣） · 数据快照（UTC） <span id="footUpdated">—</span></footer>
 </div>
 
 <script src="data.js"></script>
@@ -1301,11 +1332,7 @@
     return m.score === null || m.score === undefined ? null : m.score;
   }
   function dataSignature(meta, models) {
-    meta = meta || {};
-    var list = Array.isArray(models) ? models : [];
-    var total = meta.total !== undefined && meta.total !== null ? meta.total : list.length;
-    var last = list.length ? String(list[list.length - 1].fetched_at || '') : '';
-    return [meta.updated || '', total, last].join('|');
+    return JSON.stringify([meta, models]);
   }
   function todayStamp() {
     var d = new Date();
@@ -3439,6 +3466,15 @@
 
   function selectModel(slug) {
     var m = getModel(slug);
+    if (state.data && state.data.waiting.has(slug) && (!m || !hasPrice(m))) {
+      state.query = state.queryLower = el.search.value = '';
+      hideSuggest();
+      applyVisualFilter();
+      $('watch').open = true;
+      $('watch').scrollIntoView({block:'nearest'});
+      showNotice(state.data.waiting.get(slug).name + ' 暂无有效跑分，已展开待测评列表');
+      return;
+    }
     if (!m) return;
     if (state.tab === 'y2026' && m.released.slice(0, 4) !== '2026') {
       state.tab = 'history';
@@ -3707,10 +3743,13 @@
       hideSuggest();
       return;
     }
-    var matches = state.data.models.filter(function (m) {
+    var waiting = Array.from(state.data.waiting.values()).filter(function (m) {
+      return !state.data.bySlug.has(m.slug);
+    });
+    var matches = state.data.models.concat(waiting).filter(function (m) {
       return m.name.toLowerCase().indexOf(query) >= 0 || m.slug.toLowerCase().indexOf(query) >= 0;
     });
-    matches.sort(function (a, b) { return b.score - a.score || a.day - b.day; });
+    matches.sort(function (a, b) { return b.released.localeCompare(a.released) || (b.score || 0) - (a.score || 0); });
     state.suggestions = matches.slice(0, 12);
     state.sugIndex = -1;
     el.suggest.innerHTML = '';
@@ -3741,7 +3780,7 @@
       row.appendChild(meta);
       var score = document.createElement('span');
       score.className = 'sug-score';
-      score.textContent = fmt1(m.score);
+      score.textContent = m.score == null ? '待测评' : fmt1(m.score);
       row.appendChild(score);
       row.addEventListener('click', function () { selectModel(m.slug); });
       el.suggest.appendChild(row);
@@ -3842,6 +3881,74 @@
     setDateControlsEnabled(true);
   }
 
+  function renderWatch(data) {
+    var rows = new Map();
+    (data.meta.pending || []).forEach(function (r) {
+      if (r && r.slug) rows.set(r.slug, r);
+    });
+    data.models.forEach(function (m) {
+      if (m.score !== null) rows.delete(m.slug);
+      else if (!rows.has(m.slug)) rows.set(m.slug, m);
+    });
+    var items = Array.from(rows.values()).sort(function (a, b) { return b.released.localeCompare(a.released); });
+    data.waiting = rows;
+    $('watch').hidden = !items.length;
+    $('watchRows').textContent = '';
+    if (!items.length) return;
+    $('watchCount').textContent = '待测评 · ' + items.length;
+    $('watchLead').textContent = items[0].name + '  ·  ' + items[0].released + (items.length > 1 ? '  等' : '');
+    items.forEach(function (r) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      var source = String(r.source || '');
+      var official = source.startsWith('https://api-docs.deepseek.com/updates/') || source.startsWith('https://openai.com/index/');
+      a.href = official ? source : 'https://artificialanalysis.ai/models/' + encodeURIComponent(r.slug);
+      a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = official ? '官方公告 ↗' : 'AA 详情 ↗';
+      var note = document.createElement('span');
+      note.textContent = data.bySlug.has(r.slug) ? 'AA 已收录 · 暂无有效跑分' : '官方已发布 · 等待 AA 收录';
+      li.append(r.released, r.name, note, a);
+      $('watchRows').appendChild(li);
+    });
+  }
+
+  function showLocalStatus(s) {
+    var badge = el.badge;
+    function stamp(value) {
+      var d = new Date(value);
+      return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    var mode = s.state;
+    if (mode === 'running' && Date.now() - Date.parse(s.started_at) > 30 * 60000) mode = 'failed';
+    var msg = { running: '正在检查更新…', failed: '更新未完成，沿用已有数据', partial: '部分来源未更新', ok: '已检查' }[mode];
+    if (mode === 'partial') msg += '（详情 ' + s.failures + ' 项，公告 ' + s.news_errors + ' 项）';
+    badge.dataset.status = mode;
+    badge.textContent = msg + (s.success_at ? ' · 最近同步 ' + stamp(s.success_at) : '');
+    badge.title = '本地更新检查' + (s.checked_at ? ' · ' + stamp(s.checked_at) : '') + ' · 启动器检查间隔 6 小时';
+  }
+
+  function followLocalUpdate() {
+    if (location.protocol !== 'file:') return;
+    var last = null, fastUntil = Date.now() + 15000;
+    function poll() {
+      if (document.hidden) { setTimeout(poll, 10000); return; }
+      var script = document.createElement('script');
+      script.src = 'local-status.js?t=' + Date.now();
+      script.onload = function () {
+        script.remove();
+        var s = window.__ATLAS_LOCAL__;
+        if (!s) return;
+        showLocalStatus(s);
+        if (s.checked_at && s.checked_at !== last) checkForUpdates(true);
+        last = s.checked_at || null;
+        setTimeout(poll, Date.now() < fastUntil || el.badge.dataset.status === 'running' ? 3000 : 60000);
+      };
+      script.onerror = function () { script.remove(); if (Date.now() < fastUntil) setTimeout(poll, 3000); };
+      document.head.appendChild(script);
+    }
+    poll();
+  }
+
   function applyData(raw, isUpdate) {
     var data = parseData(raw);
     if (!data) {
@@ -3855,6 +3962,8 @@
     }
     state.data = data;
     state.signature = dataSignature(raw.meta, raw.models);
+    renderWatch(data);
+    if (!el.badge.dataset.status) el.badge.textContent = '数据快照 · ' + (data.meta.updated || '—');
     state.pricedCount = data.pricedCount;
     if (!state.baselineLoaded) {
       loadBaselinePrefs();
@@ -4184,6 +4293,7 @@
     updatePointerModeUi();
     bindEvents();
     setDateUi();
+    followLocalUpdate();
     window.__MODEL_ATLAS_DEBUG__ = {
       snapshot: function () {
         return {

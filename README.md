@@ -27,7 +27,7 @@
 
 ## 本地使用
 
-看图直接用浏览器打开 `index.html`（Windows 下也可双击 `打开模型图谱.cmd`），不需要起本地服务。
+Windows 推荐双击 `打开模型图谱.cmd`，可自动检查更新；只想离线看图则直接打开 `index.html`。
 
 拉取最新数据需要 Python 3.10+，脚本只用了标准库，不用装第三方包：
 
@@ -55,7 +55,19 @@ python scripts/seed_from_registry.py
 
 `.github/workflows/atlas-update.yml` 配好了每日定时同步：每天 UTC 02:15（北京时间 10:15）跑一次，也支持在 GitHub Actions 页面手动触发（`workflow_dispatch`）。单次最多抓 60 个详情页，20 分钟超时，并用 `concurrency` 锁防止任务重叠。工作流使用 `contents: write` 权限，只有在 `data/models.json` 或 `data.js` 确实有改动时，才会用 `github-actions[bot]` 账号提交并推送。
 
-Artificial Analysis 没有免费的公开 API，脚本直接解析 `artificialanalysis.ai` 网页里内嵌的 JSON：先从 `/trends` 和 `/models` 汇总模型列表，再去 `/models/<slug>` 读取各推理档位（`effort`）的分数与价格。为了防止 AA 页面改版导致解析出空数据把本地库冲掉，脚本加了阈值保护：一旦抓到的在线目录少于 50 个模型，或比本地现有数量跌了 20% 以上，就直接报错退出（退出码 1），不改写本地文件。真遇到改版时，同步修一下 `scripts/update_data.py` 的解析代码和 `tests/test_update_data.py` 里的样本即可。
+### 本地与云端相互独立
+
+Windows 启动器立即打开本地快照，并用 `pythonw.exe -B scripts/local_update.py --if-stale` 在后台检查。距上一次成功检查不足 6 小时跳过；失败或部分失败后，下一次启动至少间隔 15 分钟重试。系统文件锁防止启动器与每日任务同时写入。没有 Python 时仍可离线看图。直接打开 HTML 只会重读本地文件，不运行 Python，也不从 GitHub 拉取。
+
+要在 Windows 上每天自动更新，可用任务计划程序设置每日 10:15、当前用户登录时运行，程序选 Python 3.10+ 的 `pythonw.exe`，参数为 `-B "<项目目录>\scripts\local_update.py"`，起始位置为项目目录。勾选错过后尽快运行。此配置只在设定的电脑生效，下载仓库不会自动安装任务。也可用 `python -B scripts/local_update.py` 手动刷新，不必等待下次计划。
+
+右上角区分最近一次检查和实际数据快照日期。状态保存在本地 `local-status.js`，后台日志为 `local-update.log`，不参与 Git 提交。检查失败时继续展示上一次快照；只有部分详情或公告失败时显示提示。网页处于前台时会跟踪后台任务，数据变化后自动重绘。
+
+### 发布与待测评
+
+更新器先解析 `/trends` 和 `/models`。若首屏只返回精选模型，则从近期模型详情页的发布选择器及 `/models/open-source` 对比页补齐发布记录，按 slug 去重，再执行原健康检查：低于 50 条或较本地总数骤减超过 20% 即停止，绝不以本地旧记录填充在线目录。保留历史记录，回看最近发布日期之前 7 天以接收延迟收录。发布后 14 天内的模型每个 UTC 日复查，其他模型按 7 天轮换。
+
+另读取 [DeepSeek 更新日志](https://api-docs.deepseek.com/updates/) 与 [OpenAI 官方 RSS](https://openai.com/news/rss.xml)，仅识别符合发布标题规则的近期 V 系列和 GPT 新版本，不保证覆盖所有公告。未取得对应版本 AA 跑分的发布保存在 `meta.pending` 中；公告断连时沿用缓存。官网已发布但 AA 未收录的条目不计入 AA 模型总数。页面将它们与 AA 已收录但无分的型号一起放在可搜索的「待测评」列表，显示来源链接。只有同一发布 slug 获得有效 Progress Index 才进入跑分图，不借用前一版或厂商自报成绩。
 
 ## 数据口径
 
@@ -63,7 +75,7 @@ Artificial Analysis 没有免费的公开 API，脚本直接解析 `artificialan
 - 价格单位统一是 USD / 1M tokens（美元 / 百万 tokens），取自 AA 页面公开展示的标准 API 报价，不含缓存命中、批量调用或包月 / 企业协议折扣。
 - AA 页面没给价格的模型（比如 GPT-3.5 Turbo、初版 GPT-4 等老模型）在数据里记为 `null`，页面上标「价格未收录」，不会画进价格演进图。免费模型（`$0.00`）在对数轴上没法直接画 0，统一落到 `$0.01` 的最低绘图位上，悬浮卡片和表格里照常显示 `$0.00`。
 - 如果某个模型的跑分跟它前后 120 天内其他模型的中位数相差超过 90，这个分数会被直接丢弃。AA 的 Progress Index 是 IRT 估计值，个别老模型偶尔会出现离谱的异常分，不滤掉会把整张图的纵轴拉变形。
-- 截至 2026-12-11 快照，库里共 260 个模型，其中 177 个带有同档位价格。AA 的数据本身偶有滞后或修正，具体数字以 Artificial Analysis 官网为准。
+- 当前模型数和报价覆盖数见页面顶部。AA 可能补录模型、重估分数或调整价格，快照日期不代表每条历史记录的抓取日期。
 
 ## 目录结构
 
@@ -74,6 +86,7 @@ AI-Model-Atlas/
 ├── data/
 │   └── models.json                     # 规范数据源（meta + models）
 ├── scripts/
+│   ├── local_update.py                 # 本地自动检查、互斥与运行状态
 │   ├── update_data.py                  # 数据更新脚本（纯标准库，抓 AA 并生成 data.js）
 │   └── seed_from_registry.py           # 从外部种子 JSON 初始化数据骨架（只读，一次性）
 ├── tests/

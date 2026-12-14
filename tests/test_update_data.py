@@ -27,6 +27,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import update_data  # noqa: E402
+import local_update  # noqa: E402
 import seed_from_registry  # noqa: E402
 
 
@@ -373,6 +374,120 @@ class TestFetchPlan(unittest.TestCase):
         self.assertIsNone(update_data.fetch_reason(model, self.now))
         model["fetched_at"] = "2026-11-01T00:00:00Z"
         self.assertEqual(update_data.fetch_reason(model, self.now), "stale")
+
+
+class TestDirectoryRecovery(unittest.TestCase):
+    def test_merge_live_indexes_and_recheck(self):
+        front = embedded_page(release_record("latest"))
+        details = embedded_page(release_record("latest"), *[release_record(f"m{i}") for i in range(60)])
+        history = embedded_page(*[release_record(f"m{i}") for i in range(55, 100)])
+        with mock.patch.object(update_data, "fetch_page", side_effect=[details, history]) as fetch:
+            catalog = update_data.discover_catalog([front], 120)
+        self.assertEqual(len(catalog), 101)
+        self.assertTrue(fetch.call_args_list[0].args[0].endswith("/models/latest"))
+        with mock.patch.object(update_data, "fetch_page", side_effect=[details, history]):
+            with self.assertRaises(update_data.CatalogError):
+                update_data.discover_catalog([front], 200)
+
+    def test_truncated_index_does_not_bypass_gate(self):
+        front = embedded_page(release_record())
+        with mock.patch.object(update_data, "fetch_page", return_value=front):
+            with self.assertRaises(update_data.CatalogError):
+                update_data.discover_catalog([front], 263)
+
+    def test_unrelated_page_is_not_a_successful_refresh(self):
+        model = update_data.make_model("wanted", score=123)
+        with mock.patch.object(update_data, "fetch_page", return_value=embedded_page(release_record())):
+            fetched, empty, errors = update_data.fetch_details({"wanted": model}, [("wanted", "stale")], 1)
+        self.assertEqual((fetched, empty, len(errors)), (0, 0, 1))
+        self.assertEqual(model["score"], 123)
+        self.assertIsNone(model["fetched_at"])
+
+    def test_new_release_gets_daily_refresh(self):
+        now = datetime(2026, 12, 15, 2, 15, tzinfo=timezone.utc)
+        row = update_data.make_model("new", released="2026-12-11", fetched_at="2026-12-14T15:02:00Z")
+        self.assertEqual(update_data.fetch_reason(row, now), "stale")
+        row["released"] = "2026-10-17"
+        self.assertIsNone(update_data.fetch_reason(row, now))
+
+
+class TestAnnouncements(unittest.TestCase):
+    ds = "<h2>Date: 2026-12-14<a>\u200b</a></h2><h3>DeepSeek-V4.1-Flash-1214 Update</h3><p>vs DeepSeek-V4.1-Flash-1017</p>"
+    gpt = ("<rss><channel><item><title>Introducing GPT‑6.3 Astra</title>"
+           "<pubDate>Fri, 11 Dec 2026 19:00:00 GMT</pubDate>"
+           "<link>https://openai.com/index/introducing-gpt-6-3-astra</link></item></channel></rss>")
+
+    def test_only_official_headings_and_exact_release(self):
+        ds, = update_data.deepseek_releases(self.ds)
+        gpt, = update_data.openai_releases(self.gpt)
+        self.assertEqual(ds["slug"], "deepseek-v4-1-flash-1214")
+        self.assertEqual(gpt["slug"], "gpt-6-3-astra")
+        watch = {r["slug"]: r for r in (ds, gpt)}
+        models = {gpt["slug"]: {"score": 368.5}, "deepseek-v4-1-flash-1017": {"score": 321.1}}
+        self.assertEqual(update_data.unscored(watch, models), [ds])
+        models[ds["slug"]] = {"score": None}
+        self.assertEqual(update_data.unscored(watch, models), [ds])
+        models[ds["slug"]]["score"] = 330
+        self.assertEqual(update_data.unscored(watch, models), [])
+
+    def test_outage_preserves_watch_entries(self):
+        ds, = update_data.deepseek_releases(self.ds)
+        with mock.patch.object(update_data, "fetch_text", side_effect=[OSError("offline"), "not XML"]):
+            watch, errors = update_data.release_watch([ds])
+        self.assertEqual(list(watch.values()), [ds])
+        self.assertEqual(len(errors), 2)
+
+
+class TestLocalUpdate(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        for obj, key, path in [(local_update, "STATUS", "status.js"), (local_update, "LOCK", "guard"),
+                               (update_data, "DATA_FILE", "models.json"), (update_data, "DATA_JS", "data.js")]:
+            patcher = mock.patch.object(obj, key, root / path)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.ds, = update_data.deepseek_releases(TestAnnouncements.ds)
+        update_data.save_store({"known": update_data.make_model("known", released="2026-12-30", score=300)},
+                               "2026-12-30", [self.ds])
+
+    def test_failure_preserves_last_good_snapshot_and_status(self):
+        previous = "2026-12-14T15:02:00Z"
+        local_update.write_status({"success_at": previous})
+        before = [p.read_bytes() for p in (update_data.DATA_FILE, update_data.DATA_JS)]
+        with mock.patch.object(update_data, "fetch_text", side_effect=OSError("offline")):
+            self.assertEqual(local_update.run(), 1)
+        self.assertEqual(local_update.read_status()["state"], "failed")
+        self.assertEqual(local_update.read_status()["success_at"], previous)
+        self.assertEqual(before, [p.read_bytes() for p in (update_data.DATA_FILE, update_data.DATA_JS)])
+
+    def test_lock_and_freshness(self):
+        with mock.patch.object(update_data, "run_online") as refresh:
+            with local_update.single_writer() as locked:
+                self.assertTrue(locked)
+                self.assertEqual(local_update.run(), 0)
+            local_update.write_status({"state": "ok", "checked_at": update_data._now_iso()})
+            self.assertEqual(local_update.run(True), 0)
+            refresh.assert_not_called()
+
+    def test_late_score_enters_store_and_leaves_watch(self):
+        slug = self.ds["slug"]
+        row = release_record(slug, self.ds["name"], self.ds["released"], "DeepSeek")
+        front = embedded_page(row, *[release_record(f"old{i}") for i in range(50)])
+        detail = embedded_page(row, variant(slug, slug, score=330.2))
+        with mock.patch.object(update_data, "_fetch_landing", return_value=[front]), \
+             mock.patch.object(update_data, "release_watch", return_value=({slug: self.ds}, [])), \
+             mock.patch.object(update_data, "fetch_page", return_value=detail):
+            self.assertEqual(update_data.run_online(1, False), 0)
+        models, meta = update_data.load_store()
+        self.assertEqual(models[slug]["score"], 330.2)
+        self.assertFalse(meta.get("pending"))
+        self.assertEqual(update_data.read_js_payload()["meta"], meta)
+
+    def test_offline_rebuild_keeps_pending(self):
+        self.assertEqual(update_data.run_offline(False), 0)
+        self.assertEqual(update_data.read_js_payload()["meta"]["pending"], [self.ds])
 
 
 if __name__ == "__main__":

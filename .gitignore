@@ -12,3 +12,9 @@ local_settings.py
 *.sqlite3
 .idea/
 .vscode/
+local-status.js
+.atlas-update.lock
+backups/
+install-receipts/
+reports/
+secrets.*

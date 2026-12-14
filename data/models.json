@@ -2,9 +2,18 @@
  "meta": {
   "source": "https://artificialanalysis.ai/trends",
   "metric": "Artificial Analysis Progress Index v1",
-  "updated": "2026-12-12",
+  "updated": "2026-12-14",
   "total": 263,
-  "priced": 178
+  "priced": 178,
+  "pending": [
+   {
+    "slug": "deepseek-v4-1-flash-1214",
+    "name": "DeepSeek V4.1 Flash 1214",
+    "creator": "DeepSeek",
+    "released": "2026-12-14",
+    "source": "https://api-docs.deepseek.com/updates/#date-2026-12-14"
+   }
+  ]
  },
  "models": [
   {
@@ -3777,7 +3786,7 @@
    "name": "Amazon Ergo",
    "creator": "Amazon",
    "released": "2026-12-01",
-   "score": 326.6,
+   "score": 326.3,
    "input_price": 1.0,
    "output_price": 3.0,
    "blended_price": 0.521,
@@ -3785,14 +3794,14 @@
    "context_window": 1000000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/amazon-ergo",
-   "fetched_at": "2026-12-11T13:32:37Z"
+   "fetched_at": "2026-12-14T15:04:53Z"
   },
   {
    "slug": "glm-5-4",
    "name": "GLM-5.4 (Max)",
    "creator": "Z AI",
    "released": "2026-12-02",
-   "score": 329.7,
+   "score": 329.1,
    "input_price": 1.4,
    "output_price": 4.4,
    "blended_price": 0.902,
@@ -3800,14 +3809,14 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/glm-5-4",
-   "fetched_at": "2026-12-11T13:32:33Z"
+   "fetched_at": "2026-12-14T15:04:40Z"
   },
   {
    "slug": "minimax-m4",
    "name": "MiniMax-M4 (Max)",
    "creator": "MiniMax",
    "released": "2026-12-03",
-   "score": 339.2,
+   "score": 339.0,
    "input_price": 0.8,
    "output_price": 3.1,
    "blended_price": 0.505,
@@ -3815,14 +3824,14 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/minimax-m4",
-   "fetched_at": "2026-12-11T13:32:30Z"
+   "fetched_at": "2026-12-14T15:04:33Z"
   },
   {
    "slug": "qwen4-35b-a3b",
    "name": "Qwen4 35B A3B (Xhigh)",
    "creator": "Alibaba",
    "released": "2026-12-04",
-   "score": 305.1,
+   "score": 305.0,
    "input_price": 0.06,
    "output_price": 0.36,
    "blended_price": 0.0501,
@@ -3830,7 +3839,7 @@
    "context_window": 983616,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen4-35b-a3b",
-   "fetched_at": "2026-12-11T13:32:26Z"
+   "fetched_at": "2026-12-14T15:04:21Z"
   },
   {
    "slug": "ling-3-2-flash",
@@ -3845,14 +3854,14 @@
    "context_window": 1048576,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/ling-3-2-flash",
-   "fetched_at": "2026-12-11T13:32:23Z"
+   "fetched_at": "2026-12-14T15:04:12Z"
   },
   {
    "slug": "muse-ember-1-1",
    "name": "Muse Ember 1.1 (Max)",
    "creator": "Meta",
    "released": "2026-12-08",
-   "score": 332.9,
+   "score": 332.5,
    "input_price": 0.07,
    "output_price": 0.35,
    "blended_price": 0.0504,
@@ -3860,14 +3869,14 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/muse-ember-1-1",
-   "fetched_at": "2026-12-11T13:32:16Z"
+   "fetched_at": "2026-12-14T15:03:47Z"
   },
   {
    "slug": "solar-mini-4-5",
    "name": "Solar Mini 4.5",
    "creator": "Upstage",
    "released": "2026-12-08",
-   "score": 305.2,
+   "score": 305.4,
    "input_price": 0.1,
    "output_price": 0.4,
    "blended_price": 0.067,
@@ -3875,14 +3884,14 @@
    "context_window": 524288,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/solar-mini-4-5",
-   "fetched_at": "2026-12-11T13:32:19Z"
+   "fetched_at": "2026-12-14T15:04:00Z"
   },
   {
    "slug": "nanbeige4-3-3b",
    "name": "Nanbeige4.3-3B",
    "creator": "Nanbeige",
    "released": "2026-12-10",
-   "score": 281.4,
+   "score": 281.1,
    "input_price": null,
    "output_price": null,
    "blended_price": null,
@@ -3890,7 +3899,7 @@
    "context_window": 524288,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/nanbeige4-3-3b",
-   "fetched_at": "2026-12-11T13:32:09Z"
+   "fetched_at": "2026-12-14T15:03:28Z"
   },
   {
    "slug": "mai-code-2-1",
@@ -3905,14 +3914,14 @@
    "context_window": null,
    "open_weights": null,
    "url": "https://artificialanalysis.ai/models/mai-code-2-1",
-   "fetched_at": "2026-12-11T14:17:32Z"
+   "fetched_at": "2026-12-14T15:03:33Z"
   },
   {
    "slug": "gpt-6-3-astra",
    "name": "GPT-6.3 Astra",
    "creator": "OpenAI",
    "released": "2026-12-11",
-   "score": 366.5,
+   "score": 368.5,
    "input_price": 8.0,
    "output_price": 40.0,
    "blended_price": 5.88,
@@ -3920,37 +3929,37 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gpt-6-3-astra",
-   "fetched_at": "2026-12-12T16:50:37Z"
-  },
-  {
-   "slug": "nex-n3-flash-preview",
-   "name": "Nex N3-Flash-Preview",
-   "creator": "MOSS AI",
-   "released": "2026-12-11",
-   "score": null,
-   "input_price": null,
-   "output_price": null,
-   "blended_price": null,
-   "effort": null,
-   "context_window": null,
-   "open_weights": null,
-   "url": "https://artificialanalysis.ai/models/nex-n3-flash-preview",
-   "fetched_at": "2026-12-12T16:50:40Z"
+   "fetched_at": "2026-12-14T15:02:57Z"
   },
   {
    "slug": "reflection-beam-2-0-pre-rl-checkpoint",
    "name": "Beam 2.0",
    "creator": "Reflection",
    "released": "2026-12-11",
-   "score": null,
+   "score": 320.8,
    "input_price": null,
    "output_price": null,
    "blended_price": null,
    "effort": null,
-   "context_window": null,
-   "open_weights": null,
+   "context_window": 1048576,
+   "open_weights": false,
    "url": "https://artificialanalysis.ai/models/reflection-beam-2-0-pre-rl-checkpoint",
-   "fetched_at": "2026-12-12T16:50:39Z"
+   "fetched_at": "2026-12-14T15:03:18Z"
+  },
+  {
+   "slug": "nex-n3-flash-preview",
+   "name": "Nex N3-Flash-Preview",
+   "creator": "MOSS AI",
+   "released": "2026-12-11",
+   "score": 315.3,
+   "input_price": null,
+   "output_price": null,
+   "blended_price": null,
+   "effort": "max",
+   "context_window": 1048576,
+   "open_weights": false,
+   "url": "https://artificialanalysis.ai/models/nex-n3-flash-preview",
+   "fetched_at": "2026-12-14T15:03:12Z"
   }
  ]
 }

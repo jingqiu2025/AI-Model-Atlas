@@ -455,6 +455,7 @@
     position: absolute;
     z-index: 30;
     width: 292px;
+    max-width: calc(100% - 16px);
     padding: 12px 13px 10px;
     border: 1px solid #e6e2da;
     border-radius: 11px;
@@ -1205,6 +1206,7 @@
   var MAX_AUTO_LABELS = 26;
   var PRICE_PAD_DECADES = 0.15;   // 对数价格轴上下留白（数量级）
   var PRICE_FLOOR = 0.01;         // 0 价（免费）在 log 轴上的最小绘图位置
+  var RIGHT_PAD_RATIO = 0.06;     // 时间轴右侧视图留白（约占绘图区 6%，只扩展视图不改真实日期上限）
   var TABLE_PAGE_SIZE = 50;
   var BASELINE_KEY = 'atlas-baseline-v1';
   var POINTER_KEY = 'atlas-pointer-mode-v1';
@@ -2077,20 +2079,51 @@
   }
 
   function fullSpan(spec) {
+    var latest = specLatestDay(spec);
     return {
-      x: Math.max(spec.end - spec.start, 1),
+      x: Math.max(spec.end - spec.start, rightPaddedX1(spec.start, spec.end, latest) - spec.start, 1),
       y: Math.max(spec.high - spec.low, 1)
     };
   }
 
+  function specLatestDay(spec) {
+    var latest = null;
+    spec.models.forEach(function (m) {
+      if (m.day > spec.end) return;
+      if (latest === null || m.day > latest) latest = m.day;
+    });
+    return latest;
+  }
+  function rangeLatestDay(spec, x0, x1) {
+    var latest = null;
+    spec.models.forEach(function (m) {
+      if (m.day < x0 || m.day > x1 || !matchesDateRange(m)) return;
+      if (latest === null || m.day > latest) latest = m.day;
+    });
+    return latest;
+  }
+  function rightPaddedX1(x0, x1, latestDay) {
+    if (latestDay === null || latestDay < x0) return x1;
+    return Math.max(x1, x0 + (latestDay - x0) / (1 - RIGHT_PAD_RATIO));
+  }
+
   function defaultXRange(spec) {
-    if (!dateActive()) return { x0: spec.start, x1: spec.end };
-    var from = state.dateFrom != null ? state.dateFrom : -Infinity;
-    var to = state.dateTo != null ? state.dateTo : Infinity;
-    var x0 = Math.max(spec.start, from);
-    var x1 = Math.min(spec.end, to);
-    if (!(x1 - x0 >= 8)) return { x0: spec.start, x1: spec.end };
-    return { x0: x0, x1: x1 };
+    var x0;
+    var x1;
+    if (!dateActive()) {
+      x0 = spec.start;
+      x1 = spec.end;
+    } else {
+      var from = state.dateFrom != null ? state.dateFrom : -Infinity;
+      var to = state.dateTo != null ? state.dateTo : Infinity;
+      x0 = Math.max(spec.start, from);
+      x1 = Math.min(spec.end, to);
+      if (!(x1 - x0 >= 8)) {
+        x0 = spec.start;
+        x1 = spec.end;
+      }
+    }
+    return { x0: x0, x1: rightPaddedX1(x0, x1, rangeLatestDay(spec, x0, x1)) };
   }
   function defaultYRange(spec) {
     if (spec.kind === 'price') return { low: spec.low, high: spec.high };
@@ -2142,7 +2175,11 @@
     var span = fullSpan(spec);
     var xs = clamp(view.x1 - view.x0, Math.min(8, span.x), span.x);
     var ys = clamp(view.y1 - view.y0, Math.min(14, span.y), span.y);
-    var x0 = clamp(view.x0, spec.start, spec.start + span.x - xs);
+    var latest = specLatestDay(spec);
+    var maxX0 = latest === null
+      ? spec.start + span.x - xs
+      : Math.max(spec.start, latest - xs * (1 - RIGHT_PAD_RATIO));
+    var x0 = clamp(view.x0, spec.start, maxX0);
     var y0 = clamp(view.y0, spec.low, spec.low + span.y - ys);
     return { kind: state.tab, x0: x0, x1: x0 + xs, y0: y0, y1: y0 + ys };
   }
@@ -2331,6 +2368,51 @@
     var g = state.geom;
     return g && x >= g.l && x <= g.l + g.plotW && y >= g.t && y <= g.t + g.plotH;
   }
+  function chartClientTransform() {
+    var g = state.geom;
+    if (!g || !el.chart) return null;
+    var ctm = el.chart.getScreenCTM ? el.chart.getScreenCTM() : null;
+    if (ctm) {
+      var det = ctm.a * ctm.d - ctm.b * ctm.c;
+      if (isFinite(ctm.a) && isFinite(ctm.b) && isFinite(ctm.c) && isFinite(ctm.d) &&
+          isFinite(ctm.e) && isFinite(ctm.f) && isFinite(det) && Math.abs(det) > 1e-12) {
+        return { a: ctm.a, b: ctm.b, c: ctm.c, d: ctm.d, e: ctm.e, f: ctm.f };
+      }
+    }
+    var rect = el.chart.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    var s = Math.min(rect.width / g.W, rect.height / g.H);
+    if (!(s > 0) || !isFinite(s)) return null;
+    return {
+      a: s, b: 0, c: 0, d: s,
+      e: rect.left + (rect.width - g.W * s) / 2,
+      f: rect.top + (rect.height - g.H * s) / 2
+    };
+  }
+  function clientToChartSvg(clientX, clientY) {
+    var t = chartClientTransform();
+    if (!t) return null;
+    var det = t.a * t.d - t.b * t.c;
+    if (!isFinite(det) || Math.abs(det) < 1e-12) return null;
+    var dx = clientX - t.e;
+    var dy = clientY - t.f;
+    return {
+      x: (t.d * dx - t.c * dy) / det,
+      y: (-t.b * dx + t.a * dy) / det,
+      scaleX: Math.sqrt(t.a * t.a + t.b * t.b),
+      scaleY: Math.sqrt(t.c * t.c + t.d * t.d),
+      transform: t
+    };
+  }
+  function svgToWrapCss(x, y, transform) {
+    var t = transform || chartClientTransform();
+    if (!t) return null;
+    var wrap = el.chartWrap.getBoundingClientRect();
+    return {
+      x: t.a * x + t.c * y + t.e - wrap.left - el.chartWrap.clientLeft,
+      y: t.b * x + t.d * y + t.f - wrap.top - el.chartWrap.clientTop
+    };
+  }
   function creatorEmphasis(name) {
     var focus = state.data.focusSet.has(name);
     if (state.mode === 'focus') return focus ? 0.5 : 0;
@@ -2500,9 +2582,10 @@
     var rect = el.chartWrap.getBoundingClientRect();
     var W = Math.max(560, Math.round(rect.width || el.chartWrap.clientWidth || 960));
     var H = Math.max(480, Math.round(rect.height || el.chartWrap.clientHeight || 620));
-    if (W !== state.W) {
+    var vb = '0 0 ' + W + ' ' + H;
+    if (W !== state.W || el.chart.getAttribute('viewBox') !== vb) {
       state.W = W;
-      el.chart.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      el.chart.setAttribute('viewBox', vb);
     }
     el.chart.setAttribute('width', '100%');
     el.chart.setAttribute('height', '100%');
@@ -2559,7 +2642,10 @@
       });
     }
 
-    var xt = dateTicks(view.x0, view.x1, plotW);
+    var axisEnd = Math.min(view.x1, spec.end);
+    if (state.dateTo != null) axisEnd = Math.min(axisEnd, state.dateTo);
+    if (!(axisEnd > view.x0)) axisEnd = view.x1;
+    var xt = dateTicks(view.x0, axisEnd, plotW);
     var lastX = -1e9;
     xt.forEach(function (tick) {
       var x = xOf(tick.day);
@@ -2935,23 +3021,70 @@
     var g = state.geom;
     if (!g) { hideTooltip(); return; }
     var p = project(m);
+    var pt = svgToWrapCss(p.x, p.y);
+    if (!pt) { hideTooltip(); return; }
     var cw = el.chartWrap.clientWidth;
     var ch = el.chartWrap.clientHeight;
     el.tooltip.hidden = false;
     el.tooltip.style.visibility = 'hidden';
     el.tooltip.style.left = '0px';
     el.tooltip.style.top = '0px';
-    var tw = el.tooltip.offsetWidth || 268;
+    var tw = el.tooltip.offsetWidth || 292;
     var th = el.tooltip.offsetHeight || 190;
-    var gap = 18;
-    var left = p.x + gap;
-    if (left + tw > cw - 8) left = p.x - tw - gap;
-    if (left < 8) left = clamp(p.x - tw / 2, 8, Math.max(8, cw - tw - 8));
-    var top = p.y - Math.min(56, th * 0.35);
-    if (top + th > ch - 8) top = p.y - th - gap;
-    if (top < 8) top = p.y + gap;
-    top = clamp(top, 8, Math.max(8, ch - th - 8));
-    left = clamp(left, 8, Math.max(8, cw - tw - 8));
+    var margin = 8;
+    var px = pt.x;
+    var py = pt.y;
+    var maxLeft = Math.max(margin, cw - tw - margin);
+    var maxTop = Math.max(margin, ch - th - margin);
+    var left = null;
+    var top = null;
+    var gaps = [18, 10];
+    for (var gi = 0; gi < gaps.length && left === null; gi++) {
+      var gap = gaps[gi];
+      var sideTop = clamp(py - Math.min(56, th * 0.35), margin, maxTop);
+      var sideLeft = clamp(px - tw / 2, margin, maxLeft);
+      if (px + gap + tw <= cw - margin) {
+        left = px + gap;
+        top = sideTop;
+      } else if (px - gap - tw >= margin) {
+        left = px - gap - tw;
+        top = sideTop;
+      } else if (py - gap - th >= margin) {
+        left = sideLeft;
+        top = py - gap - th;
+      } else if (py + gap + th <= ch - margin) {
+        left = sideLeft;
+        top = py + gap;
+      }
+    }
+    if (left === null) {
+      var fallbacks = [
+        [margin, margin], [maxLeft, margin], [margin, maxTop], [maxLeft, maxTop],
+        [px + 10, margin], [px - tw - 10, margin], [px + 10, maxTop], [px - tw - 10, maxTop],
+        [margin, py - th - 10], [maxLeft, py - th - 10], [margin, py + 10], [maxLeft, py + 10]
+      ];
+      var best = null;
+      var bestDist = Infinity;
+      for (var fi = 0; fi < fallbacks.length; fi++) {
+        var fl = clamp(fallbacks[fi][0], margin, maxLeft);
+        var ft = clamp(fallbacks[fi][1], margin, maxTop);
+        if (px >= fl && px <= fl + tw && py >= ft && py <= ft + th) continue;
+        var fd = Math.abs(fl - px) + Math.abs(ft - py);
+        if (fd < bestDist) {
+          best = [fl, ft];
+          bestDist = fd;
+        }
+      }
+      if (best) {
+        left = best[0];
+        top = best[1];
+      } else {
+        left = px + 18;
+        top = py - th / 2;
+      }
+    }
+    left = clamp(left, margin, maxLeft);
+    top = clamp(top, margin, maxTop);
     el.tooltip.style.left = Math.round(left) + 'px';
     el.tooltip.style.top = Math.round(top) + 'px';
     el.tooltip.style.visibility = '';
@@ -3539,15 +3672,12 @@
     if (state.pointerMode === 'pan') return null;
     var g = state.geom;
     if (!g || !state.hitPoints.length) return null;
-    var rect = el.chart.getBoundingClientRect();
-    if (!rect.width || !rect.height) return null;
-    var sx = rect.width / g.W;
-    var sy = rect.height / g.H;
-    if (!(sx > 0) || !(sy > 0)) return null;
-    var px = (clientX - rect.left) / sx;
-    var py = (clientY - rect.top) / sy;
-    var mx = HIT_RADIUS / sx;
-    var my = HIT_RADIUS / sy;
+    var pt = clientToChartSvg(clientX, clientY);
+    if (!pt || !(pt.scaleX > 0) || !(pt.scaleY > 0)) return null;
+    var px = pt.x;
+    var py = pt.y;
+    var mx = HIT_RADIUS / pt.scaleX;
+    var my = HIT_RADIUS / pt.scaleY;
     if (px < g.l - mx || px > g.l + g.plotW + mx || py < g.t - my || py > g.t + g.plotH + my) {
       return null;
     }
@@ -3555,8 +3685,8 @@
     var bestDist = Infinity;
     for (var i = 0; i < state.hitPoints.length; i++) {
       var hp = state.hitPoints[i];
-      var dx = (hp.x - px) * sx;
-      var dy = (hp.y - py) * sy;
+      var dx = pt.transform.a * hp.x + pt.transform.c * hp.y + pt.transform.e - clientX;
+      var dy = pt.transform.b * hp.x + pt.transform.d * hp.y + pt.transform.f - clientY;
       var dist = Math.sqrt(dx * dx + dy * dy);
       if (dist > HIT_RADIUS) continue;
       if (dist < bestDist - HIT_TIE_PX ||
@@ -3587,11 +3717,15 @@
     state.lastX = event.clientX;
     state.lastY = event.clientY;
     var slug = state.pointerMode === 'pan' ? null : hitSlug(event);
+    var startSvg = clientToChartSvg(event.clientX, event.clientY);
     setHot(!!slug);
     state.drag = {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
+      svgX: startSvg ? startSvg.x : null,
+      svgY: startSvg ? startSvg.y : null,
+      svgScale: startSvg && startSvg.scaleX > 0 ? startSvg.scaleX : 1,
       view: {
         kind: state.view.kind,
         x0: state.view.x0,
@@ -3612,15 +3746,18 @@
     state.lastX = event.clientX;
     state.lastY = event.clientY;
     if (state.drag) {
-      var dx = event.clientX - state.drag.x;
-      var dy = event.clientY - state.drag.y;
-      if (!state.drag.moved && Math.abs(dx) + Math.abs(dy) > 4) {
+      var dxCss = event.clientX - state.drag.x;
+      var dyCss = event.clientY - state.drag.y;
+      if (!state.drag.moved && Math.abs(dxCss) + Math.abs(dyCss) > 4) {
         state.drag.moved = true;
         setHover(null);
       }
       if (state.drag.moved && state.geom) {
         var g = state.geom;
         var start = state.drag.view;
+        var curSvg = state.drag.svgX === null ? null : clientToChartSvg(event.clientX, event.clientY);
+        var dx = curSvg ? curSvg.x - state.drag.svgX : dxCss / state.drag.svgScale;
+        var dy = curSvg ? curSvg.y - state.drag.svgY : dyCss / state.drag.svgScale;
         var xs = start.x1 - start.x0;
         var ys = start.y1 - start.y0;
         var shiftX = -dx / g.plotW * xs;
@@ -3686,9 +3823,10 @@
     state.pointerIn = true;
     state.lastX = event.clientX;
     state.lastY = event.clientY;
-    var rect = el.chart.getBoundingClientRect();
-    var px = event.clientX - rect.left;
-    var py = event.clientY - rect.top;
+    var pt = clientToChartSvg(event.clientX, event.clientY);
+    if (!pt) return;
+    var px = pt.x;
+    var py = pt.y;
     var g = state.geom;
     if (px < g.l || px > g.l + g.plotW || py < g.t || py > g.t + g.plotH) return;
     event.preventDefault();
@@ -4229,7 +4367,8 @@
       var observer = new ResizeObserver(function () {
         if (!state.data || state.viewMode !== 'chart') return;
         var width = el.chartWrap.clientWidth;
-        if (Math.abs(width - state.W) > 2) requestRender();
+        var height = el.chartWrap.clientHeight;
+        if (Math.abs(width - state.W) > 2 || (state.geom && Math.abs(height - state.geom.H) > 2)) requestRender();
       });
       observer.observe(el.chartWrap);
     } else {

@@ -2,7 +2,7 @@
  "meta": {
   "source": "https://artificialanalysis.ai/trends",
   "metric": "Artificial Analysis Progress Index v1",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "total": 263,
   "priced": 178,
   "pending": [
@@ -3809,7 +3809,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/glm-5-4",
-   "fetched_at": "2026-12-15T21:35:31Z"
+   "fetched_at": "2026-12-16T13:25:57Z"
   },
   {
    "slug": "minimax-m4",
@@ -3824,7 +3824,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/minimax-m4",
-   "fetched_at": "2026-12-15T21:35:29Z"
+   "fetched_at": "2026-12-16T13:25:55Z"
   },
   {
    "slug": "qwen4-35b-a3b",
@@ -3839,7 +3839,7 @@
    "context_window": 983616,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen4-35b-a3b",
-   "fetched_at": "2026-12-15T21:35:28Z"
+   "fetched_at": "2026-12-16T13:25:54Z"
   },
   {
    "slug": "ling-3-2-flash",
@@ -3854,7 +3854,7 @@
    "context_window": 1048576,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/ling-3-2-flash",
-   "fetched_at": "2026-12-15T21:35:27Z"
+   "fetched_at": "2026-12-16T13:25:53Z"
   },
   {
    "slug": "muse-ember-1-1",
@@ -3869,7 +3869,7 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/muse-ember-1-1",
-   "fetched_at": "2026-12-15T21:35:24Z"
+   "fetched_at": "2026-12-16T13:25:50Z"
   },
   {
    "slug": "solar-mini-4-5",
@@ -3884,7 +3884,7 @@
    "context_window": 524288,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/solar-mini-4-5",
-   "fetched_at": "2026-12-15T21:35:25Z"
+   "fetched_at": "2026-12-16T13:25:51Z"
   },
   {
    "slug": "nanbeige4-3-3b",
@@ -3899,7 +3899,7 @@
    "context_window": 524288,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/nanbeige4-3-3b",
-   "fetched_at": "2026-12-15T21:35:21Z"
+   "fetched_at": "2026-12-16T13:25:47Z"
   },
   {
    "slug": "mai-code-2-1",
@@ -3914,7 +3914,7 @@
    "context_window": null,
    "open_weights": null,
    "url": "https://artificialanalysis.ai/models/mai-code-2-1",
-   "fetched_at": "2026-12-15T21:35:22Z"
+   "fetched_at": "2026-12-16T13:25:48Z"
   },
   {
    "slug": "gpt-6-3-astra",
@@ -3929,7 +3929,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gpt-6-3-astra",
-   "fetched_at": "2026-12-15T21:35:17Z"
+   "fetched_at": "2026-12-16T13:25:43Z"
   },
   {
    "slug": "reflection-beam-2-0-pre-rl-checkpoint",
@@ -3944,7 +3944,7 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/reflection-beam-2-0-pre-rl-checkpoint",
-   "fetched_at": "2026-12-15T21:35:18Z"
+   "fetched_at": "2026-12-16T13:25:44Z"
   },
   {
    "slug": "nex-n3-flash-preview",
@@ -3959,7 +3959,7 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/nex-n3-flash-preview",
-   "fetched_at": "2026-12-15T21:35:20Z"
+   "fetched_at": "2026-12-16T13:25:46Z"
   }
  ]
 }

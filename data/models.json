@@ -2,9 +2,9 @@
  "meta": {
   "source": "https://artificialanalysis.ai/trends",
   "metric": "Artificial Analysis Progress Index v1",
-  "updated": "2026-12-17",
-  "total": 263,
-  "priced": 178,
+  "updated": "2026-12-18",
+  "total": 266,
+  "priced": 180,
   "pending": [
    {
     "slug": "deepseek-v4-1-flash-1214",
@@ -3839,7 +3839,7 @@
    "context_window": 983616,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen4-35b-a3b",
-   "fetched_at": "2026-12-17T08:21:39Z"
+   "fetched_at": "2026-12-18T08:07:13Z"
   },
   {
    "slug": "ling-3-2-flash",
@@ -3854,7 +3854,7 @@
    "context_window": 1048576,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/ling-3-2-flash",
-   "fetched_at": "2026-12-17T08:21:37Z"
+   "fetched_at": "2026-12-18T08:07:11Z"
   },
   {
    "slug": "muse-ember-1-1",
@@ -3869,7 +3869,7 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/muse-ember-1-1",
-   "fetched_at": "2026-12-17T08:21:34Z"
+   "fetched_at": "2026-12-18T08:07:08Z"
   },
   {
    "slug": "solar-mini-4-5",
@@ -3884,7 +3884,7 @@
    "context_window": 524288,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/solar-mini-4-5",
-   "fetched_at": "2026-12-17T08:21:36Z"
+   "fetched_at": "2026-12-18T08:07:10Z"
   },
   {
    "slug": "nanbeige4-3-3b",
@@ -3899,7 +3899,7 @@
    "context_window": 524288,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/nanbeige4-3-3b",
-   "fetched_at": "2026-12-17T08:21:31Z"
+   "fetched_at": "2026-12-18T08:07:05Z"
   },
   {
    "slug": "mai-code-2-1",
@@ -3914,7 +3914,7 @@
    "context_window": null,
    "open_weights": null,
    "url": "https://artificialanalysis.ai/models/mai-code-2-1",
-   "fetched_at": "2026-12-17T08:21:32Z"
+   "fetched_at": "2026-12-18T08:07:06Z"
   },
   {
    "slug": "gpt-6-3-astra",
@@ -3929,7 +3929,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gpt-6-3-astra",
-   "fetched_at": "2026-12-17T08:21:26Z"
+   "fetched_at": "2026-12-18T08:07:00Z"
   },
   {
    "slug": "reflection-beam-2-0-pre-rl-checkpoint",
@@ -3944,7 +3944,7 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/reflection-beam-2-0-pre-rl-checkpoint",
-   "fetched_at": "2026-12-17T08:21:27Z"
+   "fetched_at": "2026-12-18T08:07:02Z"
   },
   {
    "slug": "nex-n3-flash-preview",
@@ -3959,7 +3959,52 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/nex-n3-flash-preview",
-   "fetched_at": "2026-12-17T08:21:29Z"
+   "fetched_at": "2026-12-18T08:07:03Z"
+  },
+  {
+   "slug": "mistral-5-0-flash",
+   "name": "Mistral 5 Flash",
+   "creator": "Mistral",
+   "released": "2026-12-17",
+   "score": 330.6,
+   "input_price": 0.21,
+   "output_price": 0.6,
+   "blended_price": 0.1195,
+   "effort": "max",
+   "context_window": 1000000,
+   "open_weights": true,
+   "url": "https://artificialanalysis.ai/models/mistral-5-0-flash",
+   "fetched_at": "2026-12-18T08:06:55Z"
+  },
+  {
+   "slug": "mistral-5-0-nano",
+   "name": "Mistral 5 Nano",
+   "creator": "Mistral",
+   "released": "2026-12-17",
+   "score": 324.2,
+   "input_price": 0.105,
+   "output_price": 0.3,
+   "blended_price": 0.0597,
+   "effort": "max",
+   "context_window": 1000000,
+   "open_weights": true,
+   "url": "https://artificialanalysis.ai/models/mistral-5-0-nano",
+   "fetched_at": "2026-12-18T08:06:56Z"
+  },
+  {
+   "slug": "inkling-interaction",
+   "name": "Inkling Interaction",
+   "creator": "Thinking Machines",
+   "released": "2026-12-17",
+   "score": null,
+   "input_price": null,
+   "output_price": null,
+   "blended_price": null,
+   "effort": null,
+   "context_window": null,
+   "open_weights": null,
+   "url": "https://artificialanalysis.ai/models/inkling-interaction",
+   "fetched_at": "2026-12-18T08:06:58Z"
   }
  ]
 }

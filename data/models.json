@@ -2,8 +2,8 @@
  "meta": {
   "source": "https://artificialanalysis.ai/trends",
   "metric": "Artificial Analysis Progress Index v1",
-  "updated": "2026-12-24",
-  "total": 274,
+  "updated": "2026-12-25",
+  "total": 275,
   "priced": 185,
   "pending": [
    {
@@ -3831,7 +3831,7 @@
    "name": "Qwen4 35B A3B (Xhigh)",
    "creator": "Alibaba",
    "released": "2026-12-04",
-   "score": 305.0,
+   "score": 304.7,
    "input_price": 0.06,
    "output_price": 0.36,
    "blended_price": 0.0501,
@@ -3839,7 +3839,7 @@
    "context_window": 983616,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen4-35b-a3b",
-   "fetched_at": "2026-12-18T08:07:13Z"
+   "fetched_at": "2026-12-25T08:56:42Z"
   },
   {
    "slug": "ling-3-2-flash",
@@ -3929,7 +3929,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gpt-6-3-astra",
-   "fetched_at": "2026-12-24T08:46:14Z"
+   "fetched_at": "2026-12-25T08:56:35Z"
   },
   {
    "slug": "reflection-beam-2-0-pre-rl-checkpoint",
@@ -3944,7 +3944,7 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/reflection-beam-2-0-pre-rl-checkpoint",
-   "fetched_at": "2026-12-24T08:46:15Z"
+   "fetched_at": "2026-12-25T08:56:36Z"
   },
   {
    "slug": "nex-n3-flash-preview",
@@ -3959,7 +3959,7 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/nex-n3-flash-preview",
-   "fetched_at": "2026-12-24T08:46:17Z"
+   "fetched_at": "2026-12-25T08:56:37Z"
   },
   {
    "slug": "gpt-6-3-astra-default-system-prompt",
@@ -4004,7 +4004,7 @@
    "context_window": 1000000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/mistral-5-0-flash",
-   "fetched_at": "2026-12-24T08:46:10Z"
+   "fetched_at": "2026-12-25T08:56:30Z"
   },
   {
    "slug": "mistral-5-0-nano",
@@ -4019,7 +4019,7 @@
    "context_window": 1000000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/mistral-5-0-nano",
-   "fetched_at": "2026-12-24T08:46:12Z"
+   "fetched_at": "2026-12-25T08:56:32Z"
   },
   {
    "slug": "inkling-interaction",
@@ -4034,7 +4034,7 @@
    "context_window": null,
    "open_weights": null,
    "url": "https://artificialanalysis.ai/models/inkling-interaction",
-   "fetched_at": "2026-12-24T08:46:13Z"
+   "fetched_at": "2026-12-25T08:56:33Z"
   },
   {
    "slug": "gemini-helium",
@@ -4049,7 +4049,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gemini-helium",
-   "fetched_at": "2026-12-24T08:46:08Z"
+   "fetched_at": "2026-12-25T08:56:28Z"
   },
   {
    "slug": "muse-glimmer-1-5",
@@ -4064,7 +4064,7 @@
    "context_window": 1048576,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/muse-glimmer-1-5",
-   "fetched_at": "2026-12-24T08:46:09Z"
+   "fetched_at": "2026-12-25T08:56:29Z"
   },
   {
    "slug": "claude-opus-5-6",
@@ -4079,7 +4079,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/claude-opus-5-6",
-   "fetched_at": "2026-12-24T08:46:03Z"
+   "fetched_at": "2026-12-25T08:56:22Z"
   },
   {
    "slug": "claude-sonnet-5-6",
@@ -4094,7 +4094,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/claude-sonnet-5-6",
-   "fetched_at": "2026-12-24T08:46:04Z"
+   "fetched_at": "2026-12-25T08:56:23Z"
   },
   {
    "slug": "kimi-k3-2-flash",
@@ -4109,7 +4109,7 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/kimi-k3-2-flash",
-   "fetched_at": "2026-12-24T08:46:05Z"
+   "fetched_at": "2026-12-25T08:56:25Z"
   },
   {
    "slug": "subq-savant-1-5",
@@ -4124,7 +4124,22 @@
    "context_window": 4194304,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/subq-savant-1-5",
-   "fetched_at": "2026-12-24T08:46:06Z"
+   "fetched_at": "2026-12-25T08:56:26Z"
+  },
+  {
+   "slug": "dfs-flash1",
+   "name": "dfs-flash1",
+   "creator": "depthfirst",
+   "released": "2026-12-22",
+   "score": null,
+   "input_price": null,
+   "output_price": null,
+   "blended_price": null,
+   "effort": null,
+   "context_window": null,
+   "open_weights": null,
+   "url": "https://artificialanalysis.ai/models/dfs-flash1",
+   "fetched_at": "2026-12-25T08:56:19Z"
   }
  ]
 }

@@ -2,7 +2,7 @@
  "meta": {
   "source": "https://artificialanalysis.ai/trends",
   "metric": "Artificial Analysis Progress Index v1",
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "total": 276,
   "priced": 185,
   "pending": [
@@ -1664,7 +1664,7 @@
    "context_window": 400000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gpt-5-codex",
-   "fetched_at": "2026-12-21T08:48:36Z"
+   "fetched_at": "2026-12-28T09:44:06Z"
   },
   {
    "slug": "qwen3-max",
@@ -1679,7 +1679,7 @@
    "context_window": 262144,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/qwen3-max",
-   "fetched_at": "2026-12-21T08:48:37Z"
+   "fetched_at": "2026-12-28T09:44:07Z"
   },
   {
    "slug": "qwen3-vl-235b-a22b",
@@ -1724,7 +1724,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gemini-2-5-flash-preview-09-2025",
-   "fetched_at": "2026-12-21T08:48:33Z"
+   "fetched_at": "2026-12-28T09:44:03Z"
   },
   {
    "slug": "gemini-2-5-flash-lite-preview-09-2025",
@@ -1739,7 +1739,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gemini-2-5-flash-lite-preview-09-2025",
-   "fetched_at": "2026-12-21T08:48:35Z"
+   "fetched_at": "2026-12-28T09:44:05Z"
   },
   {
    "slug": "deepseek-v3-2-0925",
@@ -1754,7 +1754,7 @@
    "context_window": 128000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/deepseek-v3-2-0925",
-   "fetched_at": "2026-12-21T08:48:32Z"
+   "fetched_at": "2026-12-28T09:44:02Z"
   },
   {
    "slug": "glm-4-6",
@@ -1769,7 +1769,7 @@
    "context_window": 200000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/glm-4-6",
-   "fetched_at": "2026-12-21T08:48:31Z"
+   "fetched_at": "2026-12-28T09:44:00Z"
   },
   {
    "slug": "qwen3-vl-30b-a3b",
@@ -1784,7 +1784,7 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-vl-30b-a3b",
-   "fetched_at": "2026-12-21T08:48:28Z"
+   "fetched_at": "2026-12-28T09:43:57Z"
   },
   {
    "slug": "qwen3-vl-30b-a3b-instruct",
@@ -1799,14 +1799,14 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-vl-30b-a3b-instruct",
-   "fetched_at": "2026-12-21T08:48:29Z"
+   "fetched_at": "2026-12-28T09:43:59Z"
   },
   {
    "slug": "qwen3-vl-8b",
    "name": "Qwen3 VL 8B (Reasoning)",
    "creator": "Alibaba",
    "released": "2025-10-14",
-   "score": 185.6,
+   "score": 185.7,
    "input_price": null,
    "output_price": null,
    "blended_price": null,
@@ -1814,14 +1814,14 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-vl-8b",
-   "fetched_at": "2026-12-21T08:48:23Z"
+   "fetched_at": "2026-12-28T09:43:52Z"
   },
   {
    "slug": "qwen3-vl-4b",
    "name": "Qwen3 VL 4B (Reasoning)",
    "creator": "Alibaba",
    "released": "2025-10-14",
-   "score": 174.5,
+   "score": 174.6,
    "input_price": null,
    "output_price": null,
    "blended_price": null,
@@ -1829,14 +1829,14 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-vl-4b",
-   "fetched_at": "2026-12-21T08:48:24Z"
+   "fetched_at": "2026-12-28T09:43:53Z"
   },
   {
    "slug": "qwen3-vl-8b-instruct",
    "name": "Qwen3 VL 8B Instruct",
    "creator": "Alibaba",
    "released": "2025-10-14",
-   "score": 171.9,
+   "score": 172.0,
    "input_price": null,
    "output_price": null,
    "blended_price": null,
@@ -1844,7 +1844,7 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-vl-8b-instruct",
-   "fetched_at": "2026-12-21T08:48:26Z"
+   "fetched_at": "2026-12-28T09:43:55Z"
   },
   {
    "slug": "qwen3-vl-4b-instruct",
@@ -1859,7 +1859,7 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-vl-4b-instruct",
-   "fetched_at": "2026-12-21T08:48:27Z"
+   "fetched_at": "2026-12-28T09:43:56Z"
   },
   {
    "slug": "qwen3-vl-32b",
@@ -1874,14 +1874,14 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-vl-32b",
-   "fetched_at": "2026-12-21T08:48:20Z"
+   "fetched_at": "2026-12-28T09:43:49Z"
   },
   {
    "slug": "qwen3-vl-32b-instruct",
    "name": "Qwen3 VL 32B Instruct",
    "creator": "Alibaba",
    "released": "2025-10-21",
-   "score": 199.9,
+   "score": 200.0,
    "input_price": null,
    "output_price": null,
    "blended_price": null,
@@ -1889,7 +1889,7 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-vl-32b-instruct",
-   "fetched_at": "2026-12-21T08:48:22Z"
+   "fetched_at": "2026-12-28T09:43:50Z"
   },
   {
    "slug": "minimax-m2",
@@ -1904,7 +1904,7 @@
    "context_window": 204800,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/minimax-m2",
-   "fetched_at": "2026-12-21T08:48:19Z"
+   "fetched_at": "2026-12-28T09:43:48Z"
   },
   {
    "slug": "qwen3-max-thinking-preview",
@@ -1919,7 +1919,7 @@
    "context_window": 262144,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/qwen3-max-thinking-preview",
-   "fetched_at": "2026-12-21T08:48:18Z"
+   "fetched_at": "2026-12-28T09:43:46Z"
   },
   {
    "slug": "kimi-k2-thinking",
@@ -1934,7 +1934,7 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/kimi-k2-thinking",
-   "fetched_at": "2026-12-21T08:48:17Z"
+   "fetched_at": "2026-12-28T09:43:45Z"
   },
   {
    "slug": "gpt-5-1",
@@ -1949,7 +1949,7 @@
    "context_window": 400000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gpt-5-1",
-   "fetched_at": "2026-12-21T08:48:14Z"
+   "fetched_at": "2026-12-28T09:43:42Z"
   },
   {
    "slug": "gpt-5-1-codex",
@@ -1964,7 +1964,7 @@
    "context_window": 400000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gpt-5-1-codex",
-   "fetched_at": "2026-12-21T08:48:15Z"
+   "fetched_at": "2026-12-28T09:43:43Z"
   },
   {
    "slug": "gemini-3-pro-preview",
@@ -1979,7 +1979,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gemini-3-pro-preview",
-   "fetched_at": "2026-12-21T08:48:13Z"
+   "fetched_at": "2026-12-28T09:43:40Z"
   },
   {
    "slug": "grok-4-1-fast",
@@ -1994,7 +1994,7 @@
    "context_window": 2000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/grok-4-1-fast",
-   "fetched_at": "2026-12-21T08:48:11Z"
+   "fetched_at": "2026-12-28T09:43:39Z"
   },
   {
    "slug": "claude-opus-4-5",
@@ -2009,7 +2009,7 @@
    "context_window": 200000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/claude-opus-4-5",
-   "fetched_at": "2026-12-21T08:48:10Z"
+   "fetched_at": "2026-12-28T09:43:38Z"
   },
   {
    "slug": "deepseek-v3-2",
@@ -2024,7 +2024,7 @@
    "context_window": 128000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/deepseek-v3-2",
-   "fetched_at": "2026-12-21T08:48:07Z"
+   "fetched_at": "2026-12-28T09:43:35Z"
   },
   {
    "slug": "deepseek-v3-2-speciale",
@@ -2039,7 +2039,7 @@
    "context_window": 128000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/deepseek-v3-2-speciale",
-   "fetched_at": "2026-12-21T08:48:09Z"
+   "fetched_at": "2026-12-28T09:43:36Z"
   },
   {
    "slug": "mistral-large-3",
@@ -2054,14 +2054,14 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/mistral-large-3",
-   "fetched_at": "2026-12-21T08:48:06Z"
+   "fetched_at": "2026-12-28T09:43:33Z"
   },
   {
    "slug": "glm-4-6v",
    "name": "GLM-4.6V",
    "creator": "Z AI",
    "released": "2025-12-08",
-   "score": 198.6,
+   "score": 198.7,
    "input_price": 0.3,
    "output_price": 0.9,
    "blended_price": 0.36,
@@ -2069,7 +2069,7 @@
    "context_window": 128000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/glm-4-6v",
-   "fetched_at": "2026-12-21T08:48:05Z"
+   "fetched_at": "2026-12-28T09:43:32Z"
   },
   {
    "slug": "gpt-5-2",
@@ -2084,7 +2084,7 @@
    "context_window": 400000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gpt-5-2",
-   "fetched_at": "2026-12-21T08:48:02Z"
+   "fetched_at": "2026-12-28T09:43:29Z"
   },
   {
    "slug": "gpt-5-2-codex",
@@ -2099,14 +2099,14 @@
    "context_window": 400000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gpt-5-2-codex",
-   "fetched_at": "2026-12-21T08:48:03Z"
+   "fetched_at": "2026-12-28T09:43:30Z"
   },
   {
    "slug": "gemini-3-flash-preview",
    "name": "Gemini 3 Flash Preview",
    "creator": "Google",
    "released": "2025-12-17",
-   "score": 289.3,
+   "score": 289.2,
    "input_price": 0.5,
    "output_price": 3.0,
    "blended_price": 0.435,
@@ -2114,14 +2114,14 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gemini-3-flash-preview",
-   "fetched_at": "2026-12-21T08:48:01Z"
+   "fetched_at": "2026-12-28T09:43:27Z"
   },
   {
    "slug": "glm-4-7",
    "name": "GLM-4.7",
    "creator": "Z AI",
    "released": "2025-12-22",
-   "score": 267.1,
+   "score": 267.0,
    "input_price": 0.525,
    "output_price": 2.1,
    "blended_price": 0.511,
@@ -2129,7 +2129,7 @@
    "context_window": 200000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/glm-4-7",
-   "fetched_at": "2026-12-21T08:47:59Z"
+   "fetched_at": "2026-12-28T09:43:26Z"
   },
   {
    "slug": "minimax-m2-1",
@@ -2144,7 +2144,7 @@
    "context_window": 204800,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/minimax-m2-1",
-   "fetched_at": "2026-12-21T08:47:58Z"
+   "fetched_at": "2026-12-28T09:43:24Z"
   },
   {
    "slug": "glm-4-7-flash",
@@ -2159,14 +2159,14 @@
    "context_window": 200000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/glm-4-7-flash",
-   "fetched_at": "2026-12-21T08:47:57Z"
+   "fetched_at": "2026-12-28T09:43:23Z"
   },
   {
    "slug": "qwen3-max-thinking",
    "name": "Qwen3 Max Thinking",
    "creator": "Alibaba",
    "released": "2026-01-26",
-   "score": 264.6,
+   "score": 264.5,
    "input_price": null,
    "output_price": null,
    "blended_price": null,
@@ -2174,7 +2174,7 @@
    "context_window": 256000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/qwen3-max-thinking",
-   "fetched_at": "2026-12-21T08:47:55Z"
+   "fetched_at": "2026-12-28T09:43:22Z"
   },
   {
    "slug": "kimi-k2-5",
@@ -2189,7 +2189,7 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/kimi-k2-5",
-   "fetched_at": "2026-12-21T08:47:54Z"
+   "fetched_at": "2026-12-28T09:43:20Z"
   },
   {
    "slug": "qwen3-coder-next",
@@ -2204,7 +2204,7 @@
    "context_window": 256000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-coder-next",
-   "fetched_at": "2026-12-21T08:47:53Z"
+   "fetched_at": "2026-12-28T09:43:19Z"
   },
   {
    "slug": "gemini-3-deep-think",
@@ -2219,7 +2219,7 @@
    "context_window": null,
    "open_weights": null,
    "url": "https://artificialanalysis.ai/models/gemini-3-deep-think",
-   "fetched_at": "2026-12-21T08:47:49Z"
+   "fetched_at": "2026-12-28T09:43:15Z"
   },
   {
    "slug": "gpt-5-3-codex",
@@ -2234,14 +2234,14 @@
    "context_window": 400000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gpt-5-3-codex",
-   "fetched_at": "2026-12-21T08:47:50Z"
+   "fetched_at": "2026-12-28T09:43:16Z"
   },
   {
    "slug": "claude-opus-4-6",
    "name": "Claude Opus 4.6",
    "creator": "Anthropic",
    "released": "2026-02-05",
-   "score": 295.1,
+   "score": 295.0,
    "input_price": 5.0,
    "output_price": 25.0,
    "blended_price": 3.85,
@@ -2249,7 +2249,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/claude-opus-4-6",
-   "fetched_at": "2026-12-21T08:47:52Z"
+   "fetched_at": "2026-12-28T09:43:17Z"
   },
   {
    "slug": "glm-5",
@@ -2264,7 +2264,7 @@
    "context_window": 200000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/glm-5",
-   "fetched_at": "2026-12-21T08:47:48Z"
+   "fetched_at": "2026-12-28T09:43:13Z"
   },
   {
    "slug": "minimax-m2-5",
@@ -2279,7 +2279,7 @@
    "context_window": 204800,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/minimax-m2-5",
-   "fetched_at": "2026-12-21T08:47:46Z"
+   "fetched_at": "2026-12-28T09:43:12Z"
   },
   {
    "slug": "qwen3-5-397b-a17b",
@@ -2294,7 +2294,7 @@
    "context_window": 262144,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-5-397b-a17b",
-   "fetched_at": "2026-12-21T08:47:45Z"
+   "fetched_at": "2026-12-28T09:43:10Z"
   },
   {
    "slug": "claude-sonnet-4-6",
@@ -2309,14 +2309,14 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/claude-sonnet-4-6",
-   "fetched_at": "2026-12-21T08:47:44Z"
+   "fetched_at": "2026-12-28T09:43:09Z"
   },
   {
    "slug": "gemini-3-1-pro-preview",
    "name": "Gemini 3.1 Pro Preview",
    "creator": "Google",
    "released": "2026-02-19",
-   "score": 298.6,
+   "score": 298.9,
    "input_price": 2.0,
    "output_price": 12.0,
    "blended_price": 1.74,
@@ -2324,7 +2324,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gemini-3-1-pro-preview",
-   "fetched_at": "2026-12-21T08:47:43Z"
+   "fetched_at": "2026-12-28T09:43:07Z"
   },
   {
    "slug": "qwen3-5-27b",
@@ -2339,7 +2339,7 @@
    "context_window": 262144,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-5-27b",
-   "fetched_at": "2026-12-21T08:47:39Z"
+   "fetched_at": "2026-12-28T09:43:03Z"
   },
   {
    "slug": "qwen3-5-122b-a10b",
@@ -2354,7 +2354,7 @@
    "context_window": 262144,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-5-122b-a10b",
-   "fetched_at": "2026-12-21T08:47:40Z"
+   "fetched_at": "2026-12-28T09:43:05Z"
   },
   {
    "slug": "qwen3-5-35b-a3b",
@@ -2369,7 +2369,7 @@
    "context_window": 262144,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-5-35b-a3b",
-   "fetched_at": "2026-12-21T08:47:41Z"
+   "fetched_at": "2026-12-28T09:43:06Z"
   },
   {
    "slug": "qwen3-5-9b",
@@ -2399,7 +2399,7 @@
    "context_window": 262144,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/qwen3-5-4b",
-   "fetched_at": "2026-12-21T08:47:37Z"
+   "fetched_at": "2026-12-28T09:43:01Z"
   },
   {
    "slug": "gemini-3-1-flash-lite",
@@ -4004,7 +4004,7 @@
    "context_window": 1000000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/mistral-5-0-flash",
-   "fetched_at": "2026-12-27T08:43:57Z"
+   "fetched_at": "2026-12-28T09:42:57Z"
   },
   {
    "slug": "mistral-5-0-nano",
@@ -4019,7 +4019,7 @@
    "context_window": 1000000,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/mistral-5-0-nano",
-   "fetched_at": "2026-12-27T08:43:58Z"
+   "fetched_at": "2026-12-28T09:42:59Z"
   },
   {
    "slug": "inkling-interaction",
@@ -4034,7 +4034,7 @@
    "context_window": null,
    "open_weights": null,
    "url": "https://artificialanalysis.ai/models/inkling-interaction",
-   "fetched_at": "2026-12-27T08:44:00Z"
+   "fetched_at": "2026-12-28T09:43:00Z"
   },
   {
    "slug": "gemini-helium",
@@ -4049,7 +4049,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/gemini-helium",
-   "fetched_at": "2026-12-27T08:43:54Z"
+   "fetched_at": "2026-12-28T09:42:54Z"
   },
   {
    "slug": "muse-glimmer-1-5",
@@ -4064,7 +4064,7 @@
    "context_window": 1048576,
    "open_weights": true,
    "url": "https://artificialanalysis.ai/models/muse-glimmer-1-5",
-   "fetched_at": "2026-12-27T08:43:56Z"
+   "fetched_at": "2026-12-28T09:42:56Z"
   },
   {
    "slug": "claude-opus-5-6",
@@ -4079,7 +4079,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/claude-opus-5-6",
-   "fetched_at": "2026-12-27T08:43:49Z"
+   "fetched_at": "2026-12-28T09:42:48Z"
   },
   {
    "slug": "claude-sonnet-5-6",
@@ -4094,7 +4094,7 @@
    "context_window": 1000000,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/claude-sonnet-5-6",
-   "fetched_at": "2026-12-27T08:43:50Z"
+   "fetched_at": "2026-12-28T09:42:50Z"
   },
   {
    "slug": "kimi-k3-2-flash",
@@ -4109,7 +4109,7 @@
    "context_window": 1048576,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/kimi-k3-2-flash",
-   "fetched_at": "2026-12-27T08:43:51Z"
+   "fetched_at": "2026-12-28T09:42:51Z"
   },
   {
    "slug": "subq-savant-1-5",
@@ -4124,7 +4124,7 @@
    "context_window": 4194304,
    "open_weights": false,
    "url": "https://artificialanalysis.ai/models/subq-savant-1-5",
-   "fetched_at": "2026-12-27T08:43:53Z"
+   "fetched_at": "2026-12-28T09:42:53Z"
   },
   {
    "slug": "dfs-flash1",
@@ -4139,7 +4139,7 @@
    "context_window": null,
    "open_weights": null,
    "url": "https://artificialanalysis.ai/models/dfs-flash1",
-   "fetched_at": "2026-12-27T08:43:47Z"
+   "fetched_at": "2026-12-28T09:42:47Z"
   },
   {
    "slug": "ling-3-3-flash",
@@ -4154,7 +4154,7 @@
    "context_window": null,
    "open_weights": null,
    "url": "https://artificialanalysis.ai/models/ling-3-3-flash",
-   "fetched_at": "2026-12-27T08:43:46Z"
+   "fetched_at": "2026-12-28T09:42:46Z"
   }
  ]
 }
